@@ -175,6 +175,21 @@ textarea{min-height:96px;resize:vertical}
 .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:70;background:var(--rose);color:#fff;padding:12px 24px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(10px);pointer-events:none;max-width:92vw;text-align:center;box-shadow:0 12px 28px -12px var(--rose)}
 .toast.on{opacity:1;transform:none}
+[hidden]{display:none!important}.ed{display:none!important}body.editor .ed{display:inline-flex!important}body.editor .day.next{cursor:pointer}
+.studio-link{background:none;border:0;color:var(--soft);font-size:13px;cursor:pointer;text-decoration:underline;padding:10px;min-height:44px}
+.dropzone{border:2.5px dashed var(--rose);border-radius:22px;padding:22px;text-align:center;cursor:pointer;color:var(--rose);font-weight:700;display:grid;place-items:center;gap:8px;min-height:190px;background:color-mix(in srgb,var(--sakura) 14%,transparent);transition:background .3s,transform .3s}
+.dropzone:hover,.dropzone.over{background:color-mix(in srgb,var(--sakura) 32%,transparent);transform:scale(1.01)}
+.dropzone svg{width:52px;height:52px}.dropzone small{font-weight:500;color:var(--soft)}
+.dropzone img{max-height:230px;max-width:100%;border-radius:12px;box-shadow:0 10px 24px -14px var(--shadow)}
+#dropAll{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(6px)}
+#dropAll.on{display:grid}
+#dropAll div{border:3px dashed var(--rose);border-radius:30px;padding:60px 40px;font:700 clamp(26px,4vw,40px) "Kaisei Decol",serif;color:var(--rose);text-align:center;background:var(--card);pointer-events:none}
+.small{font-size:14px;color:var(--soft)}
+.steps{margin:0;padding-left:20px;font-size:15px;color:var(--soft)}.steps li{margin:4px 0}.steps b{color:var(--ink)}
+.steps a{color:var(--rose);font-weight:700}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;display:none}.prog.on{display:block}
+.prog i{display:block;height:100%;width:30%;background:var(--rose);border-radius:6px;animation:load 1.2s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
 @media(max-width:960px){.hero-in{grid-template-columns:auto minmax(0,1fr)}.scroll{grid-column:1/-1;margin-top:30px}}
 @media(max-width:760px){.entry,.entry:nth-child(even){grid-template-columns:minmax(0,1fr)}.entry:nth-child(even) .pic{order:0}.about .wrap{grid-template-columns:minmax(0,1fr)}.enso{max-width:230px}.branch.l{display:none}}
 @media(max-width:600px){.vert{font-size:36px}.hero-in{gap:14px;padding-top:130px}nav .links a{padding:8px 10px;font-size:14px}.wall{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}.day{border-radius:14px}.day.done .n{width:24px;height:24px;font-size:11px}
@@ -227,7 +242,7 @@ textarea{min-height:96px;resize:vertical}
       <p class="kick">ICHINICHI ICHIE · UN DIBUJO CADA DÍA</p>
       <h1>Un dibujo<br>al <span>día</span></h1>
       <div class="counter"><span class="seal" id="heroSeal">0</span><p id="heroText">El diario empieza hoy. El primer dibujo será el <strong>Día 1</strong>.</p></div>
-      <div class="cta"><a class="btn" href="#muro">Ver el muro</a><a class="btn pink" href="#diario">Ver el diario</a></div>
+      <div class="cta"><a class="btn" href="#muro">Ver el muro</a><a class="btn pink" href="#diario" id="seeDiary">Ver el diario</a><button class="btn pink ed" type="button" data-up><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Subir el dibujo de hoy</button></div>
     </div>
     <figure class="scroll">
       <div class="cord"></div><div class="rod"></div>
@@ -269,7 +284,7 @@ textarea{min-height:96px;resize:vertical}
   </div>
 </section>
 <div class="waves" aria-hidden="true"></div>
-<footer><span class="brush">毎日</span>cada día, un poquito · <span id="foot"></span></footer>
+<footer><span class="brush">毎日</span>cada día, un poquito · <span id="foot"></span><br><button class="studio-link" type="button" id="studioBtn">modo estudio</button></footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Dibujo ampliado">
   <button class="ctl x" type="button" aria-label="Cerrar">✕</button>
@@ -280,6 +295,37 @@ textarea{min-height:96px;resize:vertical}
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<div id="dropAll" aria-hidden="true"><div>Suelta aquí tu dibujo</div></div>
+
+<dialog id="upDlg"><form id="upForm">
+  <h3><span class="seal" id="upSeal">1</span><span id="upHead">Dibujo del día</span></h3>
+  <div class="dropzone" id="drop" tabindex="0" role="button" aria-label="Elegir imagen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+    <span id="dropTxt">Arrastra tu dibujo aquí<br><small>o toca para elegirlo</small></span></div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <label>Título (opcional)<input id="fTitle" maxlength="80" placeholder="Ej. Atardecer rosa"></label>
+  <label>Nota del día (opcional)<textarea id="fNote" maxlength="500" placeholder="Qué usaste, cómo te sentiste…"></textarea></label>
+  <label>Fecha<input id="fDate" type="date"></label>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="row"><button class="btn" type="button" id="upCancel">Cancelar</button><button class="btn pink" type="submit" id="upGo">Publicar</button></div>
+</form></dialog>
+
+<dialog id="stDlg"><form id="stForm">
+  <h3>Modo estudio</h3>
+  <div id="stOff">
+    <p class="small" style="margin:0 0 10px">Activa la subida de dibujos en este dispositivo. Se hace una sola vez:</p>
+    <ol class="steps">
+      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">este enlace de GitHub</a> (con tu cuenta iniciada).</li>
+      <li><b>Token name:</b> portafolio · <b>Expiration:</b> la más larga que te deje.</li>
+      <li><b>Repository access:</b> Only select repositories → elige <b id="repoName">tu repositorio</b>.</li>
+      <li><b>Permissions → Repository permissions → Contents:</b> Read and write.</li>
+      <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
+    </ol>
+    <label style="margin-top:12px">Token de GitHub<input id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+  </div>
+  <div id="stOn" hidden><p>La subida está <b>activada</b> en este dispositivo. Ya puedes arrastrar tus dibujos a la página.</p></div>
+  <div class="row"><button class="btn" type="button" id="stCancel">Cerrar</button><button class="btn" type="button" id="stOut" hidden>Desactivar aquí</button><button class="btn pink" type="submit" id="stGo">Activar</button></div>
+</form></dialog>
 
 <script>
 {
@@ -290,7 +336,7 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
 const fdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${+m[3]} ${MES[+m[2]-1]} ${m[1]}`:''};
-let items=[],profile={},lbI=0;const editor=false;
+let items=[],profile={},lbI=0,editor=false;
 $('#foot').textContent=new Date().getFullYear();
 
 /* ---- ramas de sakura ---- */
@@ -325,7 +371,7 @@ size();addEventListener('resize',size);if(!reduce)loop();
 addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>30),{passive:true});
 
 /* ---- render ---- */
-const src=w=>encodeURI(w.archivo||'');
+const src=w=>w.local?w.archivo:encodeURI(w.archivo||'');
 const sorted=()=>[...items].sort((a,b)=>(a.day||0)-(b.day||0));
 const nextDay=()=>items.reduce((m,w)=>Math.max(m,+w.day||0),0)+1;
 const enso='<svg viewBox="0 0 300 300"><path d="M150 32 C 78 30, 30 86, 34 156 C 38 224, 96 270, 160 266 C 228 262, 272 206, 266 140 C 262 92, 232 56, 196 44"/></svg>';
@@ -347,8 +393,8 @@ function render(){
   $('#feed').innerHTML=n?list.map((w,i)=>[w,i]).reverse().map(([w,i])=>`<article class="entry">
     <div class="pic" data-i="${i}" tabindex="0" role="button" aria-label="Ampliar día ${+w.day}"><span class="seal">${+w.day}</span><img src="${src(w)}" alt="${esc(w.title||'Dibujo del día '+w.day)}" loading="lazy" ${w.w?`width="${+w.w}" height="${+w.h}"`:''}></div>
     <div class="meta"><div class="num">${+w.day}</div><time>${esc(fdate(w.date))}</time><h3>${esc(w.title||'Día '+w.day)}</h3>${w.note?`<p>${esc(w.note)}</p>`:''}
-    </div></article>`).join('')
-   :`<div class="empty"><h3>${editor?'Tu diario está listo':'El primer dibujo llega pronto'}</h3><p>${editor?'Pulsa «Subir el dibujo de hoy» y florecerá el Día 1.':'Vuelve mañana: aquí florecerá un dibujo nuevo cada día.'}</p></div>`;
+    ${editor&&!w.local?`<div class="acts"><button class="btn" type="button" data-edit="${i}">Editar</button><button class="btn" type="button" data-del="${i}">Borrar</button></div>`:''}</div></article>`).join('')
+   :`<div class="empty"><h3>${editor?'Tu diario está listo':'El primer dibujo llega pronto'}</h3><p>${editor?'Pulsa «Subir el dibujo de hoy» y florecerá el Día 1.':'Vuelve mañana: aquí florecerá un dibujo nuevo cada día.'}</p>${editor?'<button class="btn pink" type="button" data-up>Subir el dibujo de hoy</button>':''}</div>`;
   document.querySelectorAll('.entry').forEach(e=>io.observe(e));
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
@@ -360,6 +406,9 @@ function applyProfile(){const nm=String(profile.nombre||'').trim();
   const ig=String(profile.instagram||'').replace(/[^\w.]/g,'');$('#ig').innerHTML=ig?`<a href="https://instagram.com/${esc(ig)}">Instagram · @${esc(ig)}</a>`:''}
 
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-up]')||(editor&&e.target.closest('[data-next]'))){openUp();return}
+  const ed=e.target.closest('[data-edit]');if(ed){openUp(sorted()[+ed.dataset.edit]);return}
+  const dl=e.target.closest('[data-del]');if(dl){del(dl);return}
   const t=e.target.closest('[data-i]');if(t&&!e.target.closest('.lb'))openLb(+t.dataset.i)});
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('.pic[data-i]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(+t.dataset.i)}});
 
@@ -376,12 +425,107 @@ let sx=0;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
 
-/* ---- datos: dibujos.json y perfil.json (los genera/edita GitHub) ---- */
+/* ---- datos: dibujos.json y perfil.json ---- */
+function fromList(list){return(Array.isArray(list)?list:[]).filter(d=>d&&d.archivo).map((d,i)=>({id:'d'+i,day:+d.dia||i+1,title:String(d.titulo||''),note:String(d.nota||''),date:String(d.fecha||''),archivo:String(d.archivo)}))}
 render();
 fetch('perfil.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(p=>{profile=p||{};applyProfile()}).catch(()=>{});
-fetch('dibujos.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{
-  items=(Array.isArray(list)?list:[]).filter(d=>d&&d.archivo).map((d,i)=>({id:'d'+i,day:+d.dia||i+1,title:String(d.titulo||''),note:String(d.nota||''),date:String(d.fecha||''),archivo:String(d.archivo)}));
-  render()}).catch(()=>{$('#heroText').textContent='No se pudo cargar la lista de dibujos.'});
+fetch('dibujos.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{if(!items.some(w=>w.local))items=fromList(list);render()}).catch(()=>{$('#heroText').textContent='No se pudo cargar la lista de dibujos.'});
+
+/* ======== MODO ESTUDIO: subir desde la página (usa la API de GitHub) ======== */
+const CFG={owner:'DanniHMG',repo:'portafolioLuzArt',branch:'main'};
+{const m=/^([\w-]+)\.github\.io$/i.exec(location.hostname),p=location.pathname.split('/').filter(Boolean)[0];if(m&&p){CFG.owner=m[1];CFG.repo=p}}
+$('#repoName').textContent=CFG.repo;
+const KEY='portafolio_token_'+CFG.repo;
+const getTok=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}};
+const setTok=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch{}};
+function setEditor(v){editor=v;document.body.classList.toggle('editor',v);$('#seeDiary').style.display=v?'none':'';render()}
+const API='https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo;
+async function gh(path,opt={}){const r=await fetch(API+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+getTok(),'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})},cache:'no-store'});
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.info=(await r.json()).message}catch{}throw e}return r.status===204?null:r.json()}
+const b64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+/* Un solo commit con la imagen (opcional) y la lista actualizada; reintenta si alguien publicó a la vez */
+async function commit(change,message){
+  for(let intento=0;intento<3;intento++){
+    const ref=await gh('/git/ref/heads/'+CFG.branch),head=ref.object.sha,base=(await gh('/git/commits/'+head)).tree.sha;
+    let list=[];try{const f=await gh('/contents/dibujos.json?ref='+head);list=JSON.parse(unb64(f.content))}catch(e){if(e.status!==404)throw e}
+    if(!Array.isArray(list))list=[];
+    const {list:nl,files}=await change(list);
+    const tree=[{path:'dibujos.json',mode:'100644',type:'blob',content:JSON.stringify(nl,null,2)+'\n'}];
+    for(const f of files){if(f.delete)tree.push({path:f.path,mode:'100644',type:'blob',sha:null});else{const bl=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:f.base64,encoding:'base64'})});tree.push({path:f.path,mode:'100644',type:'blob',sha:bl.sha})}}
+    const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base,tree})});
+    const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message,tree:t.sha,parents:[head]})});
+    try{await gh('/git/refs/heads/'+CFG.branch,{method:'PATCH',body:JSON.stringify({sha:c.sha})});return nl}catch(e){if(e.status!==422||intento===2)throw e}
+  }}
+function errMsg(e){if(e.status===401)return'El token no es válido o venció. Vuelve a activar el modo estudio.';if(e.status===403||e.status===404)return'El token no tiene permiso para escribir en el repositorio.';return'No se pudo publicar. Revisa tu conexión e inténtalo otra vez.'}
+
+/* ---- estudio: activar ---- */
+const st=$('#stDlg');
+function openStudio(){const on=!!getTok();$('#stOff').hidden=on;$('#stOn').hidden=!on;$('#stGo').hidden=on;$('#stOut').hidden=!on;$('#tok').value='';st.showModal()}
+$('#studioBtn').addEventListener('click',openStudio);
+$('#stCancel').addEventListener('click',()=>st.close());
+$('#stOut').addEventListener('click',()=>{setTok('');setEditor(false);st.close();toast('Subida desactivada en este dispositivo')});
+$('#stForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#tok').value.trim();if(!t){toast('Pega el token primero');return}
+  const go=$('#stGo');go.disabled=true;go.textContent='Comprobando…';setTok(t);
+  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw Object.assign(new Error('x'),{status:403});setEditor(true);st.close();toast('¡Listo! Ya puedes subir tus dibujos')}
+  catch(err){setTok('');toast(errMsg(err))}finally{go.disabled=false;go.textContent='Activar'}});
+if(location.hash==='#estudio')setTimeout(openStudio,400);
+if(getTok())setEditor(true);
+
+/* ---- subir ---- */
+const up=$('#upDlg'),drop=$('#drop'),fi=$('#file');let chosen=null,editing=null;
+function openUp(w,file){if(!editor){openStudio();return}
+  editing=w||null;chosen=null;const d=w?w.day:nextDay();$('#upSeal').textContent=d;$('#upHead').textContent=w?'Editar día '+d:'Dibujo del día '+d;
+  $('#fTitle').value=w?.title||'';$('#fNote').value=w?.note||'';$('#fDate').value=w?.date||today();
+  drop.style.display=w?'none':'';$('#dropTxt').innerHTML='Arrastra tu dibujo aquí<br><small>o toca para elegirlo</small>';drop.querySelector('img')?.remove();
+  $('#upGo').textContent=w?'Guardar':'Publicar';$('#prog').classList.remove('on');if(!up.open)up.showModal();if(file)pickFile(file)}
+function pickFile(f){if(!f||!f.type.startsWith('image/')){toast('Elige una imagen');return}chosen=f;drop.querySelector('img')?.remove();
+  const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='';$('#dropTxt').innerHTML='<small>¿Otra? arrastra o toca para cambiarla</small>';drop.prepend(im);
+  if(!$('#fTitle').value){const n=f.name.replace(/\.[^.]+$/,'');if(!/^(img|dsc|pxl|photo|foto|image|imagen|whatsapp|screenshot|captura)/i.test(n)&&!/^[\d\s_\-.]+$/.test(n)){const t=n.replace(/[-_]+/g,' ').trim();$('#fTitle').value=t.charAt(0).toUpperCase()+t.slice(1)}}}
+drop.addEventListener('click',()=>fi.click());drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
+fi.addEventListener('change',()=>{pickFile(fi.files[0]);fi.value=''});
+['dragenter','dragover'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();e.stopPropagation();drop.classList.add('over')}));
+['dragleave','drop'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();e.stopPropagation();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>pickFile(e.dataTransfer.files[0]));
+/* soltar la imagen en cualquier parte de la página */
+const da=$('#dropAll');let dc=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(!editor||up.open||!hasFiles(e))return;dc++;da.classList.add('on')});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;da.classList.remove('on')}});
+addEventListener('dragover',e=>{if(editor&&hasFiles(e))e.preventDefault()});
+addEventListener('drop',e=>{if(!editor||!hasFiles(e))return;e.preventDefault();dc=0;da.classList.remove('on');if(!up.open)openUp(null,e.dataTransfer.files[0])});
+$('#upCancel').addEventListener('click',()=>up.close());
+function loadImg(f){return new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>r({im,u});im.onerror=()=>r(null);im.src=u})}
+async function prep(f){const d=await loadImg(f),max=2400;
+  if(d){const w=d.im.naturalWidth,h=d.im.naturalHeight;
+    if(f.type!=='image/gif'&&(w>max||h>max||f.size>4e6)){const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(d.im,0,0,c.width,c.height);URL.revokeObjectURL(d.u);
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));if(b)return{blob:b,ext:'jpg'}}
+    URL.revokeObjectURL(d.u)}
+  const ext=(f.name.match(/\.(jpe?g|png|webp|gif|avif)$/i)?.[1]||'jpg').toLowerCase().replace('jpeg','jpg');return{blob:f,ext}}
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+$('#upForm').addEventListener('submit',async e=>{e.preventDefault();const go=$('#upGo');if(go.disabled)return;
+  const meta={titulo:$('#fTitle').value.trim(),nota:$('#fNote').value.trim(),fecha:$('#fDate').value||today()};
+  if(!editing&&!chosen){toast('Primero arrastra o elige tu dibujo');return}
+  go.disabled=true;go.textContent=editing?'Guardando…':'Publicando…';$('#prog').classList.add('on');
+  try{
+    if(editing){const arch=editing.archivo;
+      const nl=await commit(async list=>({list:list.map(d=>d.archivo===arch?{...d,...meta}:d),files:[]}),'Edita el día '+editing.day);
+      items=fromList(nl);render();toast('Cambios guardados. En 1–2 min se verán para todos.')}
+    else{const p=await prep(chosen),bytes=new Uint8Array(await p.blob.arrayBuffer()),base64=b64(bytes),preview=URL.createObjectURL(p.blob);let dia=0;
+      const nl=await commit(async list=>{dia=list.reduce((m,d)=>Math.max(m,+d.dia||0),0)+1;
+        const path=`dibujos/dia-${String(dia).padStart(3,'0')}${meta.titulo?'-'+slug(meta.titulo):''}-${Date.now().toString(36)}.${p.ext}`;
+        return{list:[...list,{dia,archivo:path,...meta}],files:[{path,base64}]}},'Dibujo nuevo');
+      items=fromList(nl).map(w=>w.day===dia?{...w,archivo:preview,local:true}:w);render();
+      toast(`¡Día ${dia} publicado! En 1–2 min se verá para todos.`)}
+    up.close()}
+  catch(err){toast(errMsg(err))}
+  finally{go.disabled=false;go.textContent=editing?'Guardar':'Publicar';$('#prog').classList.remove('on')}});
+const armed=new Set();
+async function del(btn){const w=sorted()[+btn.dataset.del];if(!w)return;const k=w.archivo;
+  if(!armed.has(k)){armed.add(k);btn.textContent='¿Segura? toca otra vez';setTimeout(()=>{armed.delete(k);if(btn.isConnected)btn.textContent='Borrar'},4000);return}
+  armed.delete(k);btn.textContent='Borrando…';
+  try{const nl=await commit(async list=>({list:list.filter(d=>d.archivo!==k),files:list.some(d=>d.archivo===k)?[{path:k,delete:true}]:[]}),'Borra el día '+w.day);
+    items=fromList(nl);render();toast('Dibujo borrado')}catch(err){toast(errMsg(err));btn.textContent='Borrar'}}
 
 }
 </script>

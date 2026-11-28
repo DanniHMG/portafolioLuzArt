@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un dibujo al día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dulce, delicada y serena: un diario de primavera japonés.
+   IDEA: un álbum de sakura: cada día es una flor que se abre en el muro y un sello de flor marca su número.
+   PICTURE: cielo de atardecer rosa-melocotón, Fuji malva con nieve, nubes kumo que flotan, dos ramas de sakura en flor, pétalos por toda la página y el último dibujo en un pergamino rosa.
+   COLOUR and TYPE: rubor, sakura, melocotón y lavanda con tinta ciruela; de noche, ciruela profundo con luna. Kaisei Decol, Zen Maru Gothic, Yuji Syuku.
+   LAYOUT: portada con contador + pergamino, muro de flores-día, diario, sobre mí con ensō, pie con olas. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f7,#1b1325);--bg2:light-dark(#fdebf0,#22182e);--ink:light-dark(#43293f,#f7e9f1);--soft:light-dark(#8d6c84,#c7b0c2);
+--rose:light-dark(#e1638a,#f28fae);--sakura:#f7b8ca;--peach:#ffcdb2;--lav:#cdb8ea;--card:light-dark(#fffdfd,#2a1e37);--line:light-dark(#f2d3dd,#3a2b49);
+--sky1:light-dark(#ffd9e3,#2d1d42);--sky2:light-dark(#ffe9dc,#24193a);--sun:light-dark(#ffb9a3,#fde8dc);
+--m1:light-dark(#e8c6d9,#3d2b52);--m2:light-dark(#cfa6c6,#33244a);--m3:light-dark(#a983ac,#2a1d3e);--snow:light-dark(#fff8fb,#e9dcef);
+--branch:light-dark(#6b4560,#d9bfd2);--shadow:light-dark(rgba(150,70,110,.22),rgba(0,0,0,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.35;mix-blend-mode:multiply;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .5 0 0 0 0 .6 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme=dark] body::before{mix-blend-mode:screen;opacity:.08}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{mix-blend-mode:screen;opacity:.08}}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+h1,h2,h3{font-family:"Kaisei Decol",serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+.brush{font-family:"Yuji Syuku","Kaisei Decol",serif;font-weight:400}
+a{color:inherit}button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--rose);outline-offset:3px;border-radius:12px}
+.btn{min-height:48px;padding:0 26px;border-radius:999px;border:1.5px solid var(--ink);background:color-mix(in srgb,var(--card) 70%,transparent);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:10px;text-decoration:none;transition:transform .3s,box-shadow .3s,background .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px var(--shadow)}
+.btn.pink{background:linear-gradient(135deg,var(--rose),light-dark(#f08aa6,#e57399));border-color:transparent;color:#fff;box-shadow:0 10px 24px -12px var(--rose)}
+.btn svg{width:18px;height:18px}
+#ig a{color:var(--rose);font-weight:700}
+/* sello de flor */
+.seal{position:relative;display:inline-grid;place-items:center;color:#fff;font-family:"Kaisei Decol",serif;font-weight:700;line-height:1;text-align:center}
+.seal::before{content:"";position:absolute;inset:0;background:var(--rose);z-index:-1;
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg%3E%3Cpath id='p' d='M0 0 C -22 -18 -20 -44 -6 -48 L0 -40 L6 -48 C 20 -44 22 -18 0 0Z'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='22'/%3E%3C/svg%3E") center/contain no-repeat;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg%3E%3Cpath id='p' d='M0 0 C -22 -18 -20 -44 -6 -48 L0 -40 L6 -48 C 20 -44 22 -18 0 0Z'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='22'/%3E%3C/svg%3E") center/contain no-repeat}
+.seal{isolation:isolate}
+.seal small{font-size:.32em;opacity:.9;font-weight:500}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(4vw,14px);transition:background .4s}
+nav.solid{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px "Kaisei Decol",serif}
+.logo .seal{width:40px;height:40px;font-size:13px;animation:spin 30s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+nav .links{display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{text-decoration:none;padding:9px 14px;border-radius:999px;font-size:15px;font-weight:500;transition:background .3s}
+nav .links a:hover{background:color-mix(in srgb,var(--sakura) 40%,transparent)}
+/* portada */
+.hero{position:relative;min-height:100svh;overflow:hidden;display:flex;align-items:center;background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 48%,var(--bg) 100%)}
+.scene{position:absolute;inset:0;z-index:0}
+.sunc{position:absolute;top:16%;left:50%;width:clamp(140px,18vw,250px);aspect-ratio:1;border-radius:50%;translate:-50% 0;
+width:clamp(110px,13vw,180px);background:var(--sun);box-shadow:0 0 70px 24px color-mix(in srgb,var(--sun) 55%,transparent),0 0 180px 80px color-mix(in srgb,var(--sun) 25%,transparent)}
+.scene svg.land{position:absolute;left:0;bottom:0;width:100%;height:72%}
+.cloud{position:absolute;fill:light-dark(#fff,#3a2a4f);opacity:.85;animation:float var(--d,40s) linear infinite}
+.cloud path.c{fill:none;stroke:light-dark(#f4c5d3,#5a4372);stroke-width:2}
+@keyframes float{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.water{position:absolute;left:0;right:0;bottom:0;height:16%;overflow:hidden}
+.water i{position:absolute;height:2px;border-radius:2px;background:light-dark(rgba(255,255,255,.8),rgba(240,200,225,.25));animation:shim 5s ease-in-out infinite alternate}
+@keyframes shim{to{transform:translateX(30px);opacity:.3}}
+.branch{position:absolute;width:min(48vw,560px);height:auto;z-index:2;overflow:visible}
+.branch.r{top:96px;right:-30px;transform-origin:100% 0;animation:sway 8s ease-in-out infinite alternate}
+.branch.l{top:84px;left:-60px;transform-origin:50% 0;animation:sway2 9s ease-in-out infinite alternate;width:min(25vw,310px)}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@keyframes sway2{from{transform:scaleX(-1) rotate(-1.2deg)}to{transform:scaleX(-1) rotate(1.4deg)}}
+@keyframes bloom{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.fl{transform-box:fill-box;transform-origin:center;opacity:0;animation:bloom 1s cubic-bezier(.3,1.5,.5,1) forwards}
+.hero-in{position:relative;z-index:5;width:100%;max-width:1280px;margin:0 auto;padding:120px max(5vw,16px) 100px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,.8fr);gap:clamp(18px,4vw,56px);align-items:center}
+.vert{writing-mode:vertical-rl;font-size:clamp(44px,5.6vw,76px);line-height:1;color:var(--rose);letter-spacing:.1em;align-self:start;margin-top:14px;opacity:0;animation:soft 2s .2s forwards}
+@keyframes soft{from{opacity:0;filter:blur(10px);transform:translateY(14px)}to{opacity:1;filter:none;transform:none}}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--rose);background:color-mix(in srgb,var(--card) 70%,transparent);padding:6px 14px;border-radius:999px;margin:0 0 16px;opacity:0;animation:soft 1.4s .4s forwards}
+.hero h1{font-size:clamp(46px,6.6vw,92px);opacity:0;animation:soft 1.8s .6s forwards;letter-spacing:-.01em}
+.hero h1 span{background:linear-gradient(120deg,var(--rose),light-dark(#f19b7a,#ffb8a0));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;padding-right:.08em}
+.counter{display:flex;align-items:center;gap:18px;margin:26px 0 30px;opacity:0;animation:soft 1.4s 1s forwards}
+.counter .seal{width:96px;height:96px;font-size:30px;flex:none;filter:drop-shadow(0 8px 14px var(--shadow));animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05) rotate(6deg)}}
+.counter p{margin:0;font-size:17px;color:var(--soft);max-width:30ch}
+.counter p strong{color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;opacity:0;animation:soft 1.4s 1.3s forwards}
+/* pergamino */
+.scroll{justify-self:center;width:min(100%,350px);position:relative;margin:0;opacity:0;animation:unroll 2s 1s cubic-bezier(.3,.8,.2,1) forwards}
+@keyframes unroll{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(-40px -40px -40px -40px)}}
+.rod{height:16px;border-radius:9px;background:linear-gradient(light-dark(#b98aa6,#8e6a8c),light-dark(#7d5470,#5b4060));margin:0 -14px;position:relative}
+.rod::before,.rod::after{content:"";position:absolute;top:-3px;width:22px;height:22px;border-radius:50%;background:light-dark(#7d5470,#5b4060)}.rod::before{left:-10px}.rod::after{right:-10px}
+.cord{position:absolute;top:-44px;left:50%;width:130px;height:48px;translate:-50% 0;border:1.5px solid var(--branch);border-bottom:0;border-radius:70px 70px 0 0}
+.tassel{position:absolute;bottom:-46px;width:10px;height:40px;border-radius:0 0 6px 6px;background:linear-gradient(var(--rose),transparent)}
+.silk{padding:22px 20px 24px;box-shadow:0 30px 50px -28px var(--shadow);
+background:radial-gradient(circle at 12px 12px,rgba(255,255,255,.55) 2.5px,transparent 3.5px) 0 0/30px 30px,radial-gradient(circle at 27px 27px,rgba(255,255,255,.35) 2px,transparent 3px) 0 0/30px 30px,linear-gradient(90deg,light-dark(#efb7c9,#5c3e66),light-dark(#f6cad7,#6c4b77) 50%,light-dark(#efb7c9,#5c3e66))}
+.silk .art{background:var(--card);padding:10px;position:relative;cursor:zoom-in;border-radius:4px}
+.silk img{display:block;width:100%;max-height:52svh;object-fit:contain;border-radius:2px}
+.silk .ph{aspect-ratio:3/4;display:grid;place-items:center;align-content:center;text-align:center;color:var(--soft);font-size:15px;padding:20px}
+.silk .ph svg{width:58%;margin-bottom:10px}
+.silk .ph path{fill:none;stroke:var(--rose);stroke-width:9;stroke-linecap:round;opacity:.75}
+.silk .art .seal{position:absolute;right:-18px;bottom:-18px;width:66px;height:66px;font-size:19px;rotate:8deg;filter:drop-shadow(0 6px 10px var(--shadow))}
+.silk figcaption{color:light-dark(#6b3d58,#f7e9f1);text-align:center;font:700 15px "Kaisei Decol",serif;margin-top:16px}
+/* olas */
+.waves{height:56px;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Cg fill='none' stroke='%23f0bccc' stroke-width='1.5'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='21'/%3E%3Ccircle cx='30' cy='30' r='14'/%3E%3Ccircle cx='30' cy='30' r='7'/%3E%3Ccircle cx='0' cy='15' r='28'/%3E%3Ccircle cx='60' cy='15' r='28'/%3E%3C/g%3E%3C/svg%3E") 0 0/60px 30px}
+:root[data-theme=dark] .waves{opacity:.3}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .waves{opacity:.3}}
+/* bandas */
+.band{position:relative;z-index:5;padding:clamp(64px,8vw,120px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{margin-bottom:36px;text-align:center}
+.head h2{font-size:clamp(38px,5vw,60px)}
+.head .brush{display:block;font-size:26px;color:var(--rose);margin-bottom:4px;letter-spacing:.12em}
+.head p{margin:10px auto 0;color:var(--soft);max-width:52ch}
+.head .orn{display:block;width:120px;height:20px;margin:10px auto 0}
+.head .orn path{fill:none;stroke:var(--sakura);stroke-width:2;stroke-linecap:round}
+/* muro */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px}
+.day{aspect-ratio:1;position:relative;border-radius:18px;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--soft);font:700 15px "Kaisei Decol",serif;background:color-mix(in srgb,var(--card) 50%,transparent);padding:0;overflow:hidden}
+.day.done{border:0;cursor:zoom-in;background:var(--card);box-shadow:0 8px 18px -10px var(--shadow);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.day.done:hover{transform:translateY(-4px) rotate(-2deg) scale(1.04)}
+.day.done img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.day.done .n{position:absolute;right:5px;bottom:5px;width:28px;height:28px;font-size:12px}
+.day.next{border:2px solid var(--rose);color:var(--rose);background:color-mix(in srgb,var(--sakura) 25%,var(--card));animation:pulse 2.6s ease-in-out infinite}
+.day.next svg{width:46%;height:46%;position:absolute;opacity:.35}
+.day.next span{position:relative}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--rose) 14%,transparent)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px;justify-content:center}
+.legend span{background:var(--card);padding:10px 20px;border-radius:999px;font-size:14px;color:var(--soft);box-shadow:0 6px 16px -12px var(--shadow)}
+.legend b{font:700 22px "Kaisei Decol",serif;color:var(--rose);margin-right:6px}
+/* diario */
+.feed{display:grid;gap:clamp(60px,8vw,110px);margin-top:20px}
+.entry{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,4vw,64px);align-items:center;opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s cubic-bezier(.2,.7,.2,1)}
+.entry.in{opacity:1;transform:none}
+.entry:nth-child(even){grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}.entry:nth-child(even) .pic{order:2}
+.pic{position:relative;background:var(--card);padding:clamp(12px,1.5vw,20px);border-radius:24px;box-shadow:0 30px 60px -34px var(--shadow);cursor:zoom-in}
+.pic img{display:block;width:100%;height:auto;max-height:78svh;object-fit:contain;border-radius:12px}
+.pic .seal{position:absolute;top:-22px;left:-22px;width:76px;height:76px;font-size:22px;rotate:-10deg;filter:drop-shadow(0 6px 10px var(--shadow))}
+.meta .num{font:700 clamp(72px,9vw,124px)/1 "Kaisei Decol",serif;background:linear-gradient(160deg,var(--rose),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta h3{font-size:clamp(28px,3vw,38px);margin:8px 0 8px}
+.meta time{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--rose);background:color-mix(in srgb,var(--sakura) 30%,transparent);padding:3px 12px;border-radius:999px}
+.meta p{color:var(--soft);margin:12px 0 0;max-width:42ch;white-space:pre-line}
+.meta .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.meta .acts .btn{min-height:40px;padding:0 16px;font-size:14px}
+.empty{text-align:center;padding:30px 16px;color:var(--soft)}
+.empty h3{font-size:clamp(28px,4vw,40px);color:var(--ink);margin-bottom:8px}
+/* sobre mí */
+.about{background:var(--bg2)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,6vw,90px);align-items:center}
+.enso{width:100%;max-width:360px;justify-self:center;overflow:visible}
+.enso path{fill:none;stroke:var(--rose);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.6,.05,.3,1)}
+.seen .enso path{stroke-dashoffset:0}
+.enso .fl{animation-play-state:paused}.seen .enso .fl{animation-play-state:running}
+.about h2{font-size:clamp(36px,5vw,56px);margin-bottom:16px}
+.about p{font-size:18px;max-width:56ch;white-space:pre-line}
+footer{position:relative;z-index:5;text-align:center;padding:0 16px 36px;color:var(--soft);font-size:14px}
+footer .brush{font-size:36px;color:var(--rose);display:block;margin:24px 0 2px}
+/* visor y diálogos */
+.lb{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:56px 76px 110px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px)}
+.lb.open{display:flex;animation:fade .4s}@keyframes fade{from{opacity:0}}
+.lb .pic{cursor:default;animation:rise .55s cubic-bezier(.3,1.3,.5,1)}@keyframes rise{from{transform:translateY(24px) scale(.96);opacity:0}}
+.lb img{max-height:calc(100svh - 210px)}
+.lb .cap{position:absolute;bottom:26px;left:16px;right:16px;text-align:center}
+.lb .cap b{font:700 25px "Kaisei Decol",serif;display:block}.lb .cap span{color:var(--soft);font-size:14px}
+.lb .ctl{position:absolute;width:52px;height:52px;border-radius:50%;border:0;background:var(--card);box-shadow:0 8px 20px -10px var(--shadow);cursor:pointer;font-size:20px;display:grid;place-items:center;color:var(--rose)}
+.lb .x{top:14px;right:14px}.lb .pv{left:14px;top:50%;translate:0 -50%}.lb .nx{right:14px;top:50%;translate:0 -50%}
+dialog{border:0;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink);border-radius:26px;box-shadow:0 40px 90px var(--shadow)}
+dialog::backdrop{background:rgba(60,25,50,.4);backdrop-filter:blur(4px)}
+dialog form{padding:28px;display:grid;gap:14px}
+dialog h3{font-size:28px;display:flex;align-items:center;gap:14px}
+dialog h3 .seal{width:60px;height:60px;font-size:18px}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft);font-weight:500}
+input,textarea{min-height:48px;padding:10px 14px;border:1.5px solid var(--line);background:var(--bg);font-size:16px;width:100%;border-radius:14px}
+textarea{min-height:96px;resize:vertical}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:18px;text-align:center;cursor:pointer;color:var(--soft);display:grid;place-items:center;gap:8px;min-height:150px;transition:border-color .3s,background .3s}
+.drop:hover,.drop.over{border-color:var(--rose);background:color-mix(in srgb,var(--sakura) 15%,transparent)}
+.drop img{max-height:220px;max-width:100%;border-radius:10px}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:70;background:var(--rose);color:#fff;padding:12px 24px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(10px);pointer-events:none;max-width:92vw;text-align:center;box-shadow:0 12px 28px -12px var(--rose)}
+.toast.on{opacity:1;transform:none}
+@media(max-width:960px){.hero-in{grid-template-columns:auto minmax(0,1fr)}.scroll{grid-column:1/-1;margin-top:30px}}
+@media(max-width:760px){.entry,.entry:nth-child(even){grid-template-columns:minmax(0,1fr)}.entry:nth-child(even) .pic{order:0}.about .wrap{grid-template-columns:minmax(0,1fr)}.enso{max-width:230px}.branch.l{display:none}}
+@media(max-width:600px){.vert{font-size:36px}.hero-in{gap:14px;padding-top:130px}nav .links a{padding:8px 10px;font-size:14px}.wall{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}.day{border-radius:14px}.day.done .n{width:24px;height:24px;font-size:11px}
+.lb{padding:56px 10px 120px}.lb .pv,.lb .nx{top:auto;bottom:74px;translate:none}.branch.r{width:78vw;top:96px}.counter .seal{width:80px;height:80px;font-size:26px}.pic .seal{left:-8px;top:-18px;width:62px;height:62px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="sumi" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".006 .025" numOctaves="4" seed="8" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="18"/><feGaussianBlur stdDeviation="1.4"/></filter>
+  <filter id="brushf"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="4"/></filter>
+  <symbol id="flower" viewBox="-50 -50 100 100"><g id="pet"><path d="M0 0 C -22 -18 -20 -44 -6 -48 L0 -40 L6 -48 C 20 -44 22 -18 0 0Z"/></g><use href="#pet" transform="rotate(72)"/><use href="#pet" transform="rotate(144)"/><use href="#pet" transform="rotate(216)"/><use href="#pet" transform="rotate(288)"/></symbol>
+</svg>
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<nav id="nav">
+  <a class="logo" href="#hoy"><span class="seal">絵</span><span id="logoName">Un dibujo al día</span></a>
+  <div class="links"><a href="#muro">el muro</a><a href="#diario">el diario</a><a href="#sobre-mi">sobre mí</a></div>
+</nav>
+
+<header class="hero" id="hoy">
+  <div class="scene" aria-hidden="true">
+    <div class="sunc"></div>
+    <svg class="cloud" style="top:14%;width:240px;--d:70s;animation-delay:-20s" viewBox="0 0 240 70"><path d="M20 60 C 0 60 0 34 24 36 C 26 14 60 8 74 26 C 86 4 130 6 136 30 C 160 18 190 26 188 44 C 214 40 232 54 220 60 Z"/><path class="c" d="M60 46 c 8 -10 22 -4 18 6 M140 44 c 6 -8 18 -4 15 5"/></svg>
+    <svg class="cloud" style="top:30%;width:170px;--d:90s;animation-delay:-60s;opacity:.7" viewBox="0 0 240 70"><path d="M20 60 C 0 60 0 34 24 36 C 26 14 60 8 74 26 C 86 4 130 6 136 30 C 160 18 190 26 188 44 C 214 40 232 54 220 60 Z"/><path class="c" d="M60 46 c 8 -10 22 -4 18 6"/></svg>
+    <svg class="cloud" style="top:8%;width:130px;--d:110s;animation-delay:-35s;opacity:.6" viewBox="0 0 240 70"><path d="M20 60 C 0 60 0 34 24 36 C 26 14 60 8 74 26 C 86 4 130 6 136 30 C 160 18 190 26 188 44 C 214 40 232 54 220 60 Z"/></svg>
+    <svg class="land" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--m1)"/><stop offset="1" stop-color="var(--m1)" stop-opacity="0"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--m2)"/><stop offset=".9" stop-color="var(--m2)" stop-opacity=".1"/></linearGradient>
+        <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--m3)"/><stop offset="1" stop-color="var(--m3)" stop-opacity=".35"/></linearGradient>
+      </defs>
+      <g filter="url(#sumi)">
+        <path fill="url(#g1)" d="M380 520 L640 210 C 690 190 750 190 800 210 L1080 520 Z"/>
+        <path fill="var(--snow)" opacity=".95" d="M640 210 C 690 190 750 190 800 210 L846 264 L818 252 L796 272 L770 250 L742 276 L716 252 L690 274 L668 252 L630 268 Z"/>
+        <path fill="url(#g2)" d="M0 430 C 140 380, 260 410, 380 400 C 500 390, 560 440, 700 430 C 840 420, 920 380, 1060 390 C 1200 400, 1300 370, 1440 400 L1440 600 L0 600Z"/>
+        <path fill="url(#g3)" d="M0 500 C 120 470, 240 488, 360 498 C 480 508, 560 470, 680 476 C 800 482, 880 518, 1020 506 C 1140 496, 1220 466, 1320 470 C 1390 473, 1420 486, 1440 490 L1440 600 L0 600Z"/>
+      </g>
+      <g fill="var(--m3)" opacity=".85">
+        <path d="M1150 470 h70 l-8 -10 h-54z M1162 460 v-14 h46 v14 M1158 446 h54 l-8 -9 h-38z M1170 437 v-12 h30 v12 M1166 425 h38 l-19 -14z M1183 411 v-12 h4 v12z"/>
+      </g>
+    </svg>
+    <div class="water"><i style="left:12%;top:30%;width:120px"></i><i style="left:44%;top:55%;width:200px;animation-delay:-2s"></i><i style="left:70%;top:25%;width:90px;animation-delay:-3s"></i><i style="left:26%;top:75%;width:160px;animation-delay:-1s"></i><i style="left:82%;top:68%;width:130px;animation-delay:-4s"></i></div>
+  </div>
+  <svg class="branch r" id="branchR" viewBox="0 0 620 380" aria-hidden="true"></svg>
+  <svg class="branch l" id="branchL" viewBox="0 0 620 380" aria-hidden="true"></svg>
+  <div class="hero-in">
+    <div class="vert brush" aria-hidden="true">一日一絵</div>
+    <div>
+      <p class="kick">ICHINICHI ICHIE · UN DIBUJO CADA DÍA</p>
+      <h1>Un dibujo<br>al <span>día</span></h1>
+      <div class="counter"><span class="seal" id="heroSeal">0</span><p id="heroText">El diario empieza hoy. El primer dibujo será el <strong>Día 1</strong>.</p></div>
+      <div class="cta"><a class="btn" href="#muro">Ver el muro</a><a class="btn pink" href="#diario">Ver el diario</a></div>
+    </div>
+    <figure class="scroll">
+      <div class="cord"></div><div class="rod"></div>
+      <div class="silk"><div class="art" id="latest"></div><figcaption id="latestCap">el último dibujo</figcaption></div>
+      <div class="rod"><span class="tassel" style="left:18%"></span><span class="tassel" style="right:18%"></span></div>
+    </figure>
+  </div>
+</header>
+<div class="waves" aria-hidden="true"></div>
+
+<section class="band" id="muro">
+  <div class="wrap">
+    <div class="head"><span class="brush">日々</span><h2>El muro de los días</h2>
+      <svg class="orn" viewBox="0 0 120 20"><path d="M2 10 C 30 2, 40 18, 60 10 S 90 2, 118 10"/></svg>
+      <p>Cada casilla es un día. Las que ya tienen dibujo florecen con su número; la rosa es la que viene.</p></div>
+    <div class="wall" id="wall"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<section class="band" id="diario">
+  <div class="wrap">
+    <div class="head"><span class="brush">日記</span><h2>El diario</h2>
+      <svg class="orn" viewBox="0 0 120 20"><path d="M2 10 C 30 2, 40 18, 60 10 S 90 2, 118 10"/></svg>
+      <p>Del más reciente al primero.</p></div>
+    <div class="feed" id="feed"></div>
+  </div>
+</section>
+
+<section class="band about" id="sobre-mi">
+  <div class="wrap">
+    <svg class="enso" viewBox="0 0 300 300" aria-hidden="true"><path pathLength="1" filter="url(#brushf)" stroke-width="20" d="M150 32 C 78 30, 30 86, 34 156 C 38 224, 96 270, 160 266 C 228 262, 272 206, 266 140 C 262 92, 232 56, 196 44"/>
+      <use class="fl" href="#flower" x="176" y="20" width="44" height="44" fill="var(--sakura)" style="animation-delay:2.2s"/><use class="fl" href="#flower" x="206" y="44" width="28" height="28" fill="var(--rose)" style="animation-delay:2.5s"/></svg>
+    <div>
+      <h2 id="aboutTitle">Sobre mí</h2>
+      <p id="aboutText">Me propuse dibujar algo cada día, aunque sea pequeño. Este es mi pequeño jardín: aquí guardo cada dibujo, también los de los días flojos, porque todos son parte del camino.</p>
+      <p id="ig"></p>
+    </div>
+  </div>
+</section>
+<div class="waves" aria-hidden="true"></div>
+<footer><span class="brush">毎日</span>cada día, un poquito · <span id="foot"></span></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Dibujo ampliado">
+  <button class="ctl x" type="button" aria-label="Cerrar">✕</button>
+  <button class="ctl pv" type="button" aria-label="Día anterior">←</button>
+  <div class="pic"><span class="seal" id="lbSeal"></span><img id="lbImg" alt=""></div>
+  <button class="ctl nx" type="button" aria-label="Día siguiente">→</button>
+  <div class="cap"><b id="lbT"></b><span id="lbM"></span></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const fdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${+m[3]} ${MES[+m[2]-1]} ${m[1]}`:''};
+let items=[],profile={},lbI=0;const editor=false;
+$('#foot').textContent=new Date().getFullYear();
+
+/* ---- ramas de sakura ---- */
+function branch(el,seed){let a=seed;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const br=[],fl=[];
+  function grow(x,y,ang,len,w,d){const x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len,mx=(x+x2)/2+(r()-.5)*34,my=(y+y2)/2+(r()-.5)*34;
+    br.push(`<path d="M${x|0} ${y|0} Q${mx|0} ${my|0} ${x2|0} ${y2|0}" stroke-width="${w.toFixed(1)}"/>`);
+    for(let i=0;i<(d>1?2:1);i++)fl.push([mx+(r()-.5)*26,my+(r()-.5)*26,d]);
+    if(d>3){for(let i=0;i<5;i++)fl.push([x2+(r()-.5)*40,y2+(r()-.5)*40,d]);return}
+    grow(x2,y2,ang+(r()-.3)*.6,len*.72,w*.62,d+1);if(r()<.85)grow(x2,y2,ang+.55+r()*.5,len*.55,w*.5,d+1);if(d<2&&r()<.6)grow(x2,y2,ang-.5-r()*.3,len*.5,w*.45,d+1)}
+  grow(640,6,Math.PI*.86,170,13,0);grow(640,110,Math.PI*1.02,120,8,1);
+  const cols=['#f7b8ca','#fbd3de','#f19bb5','#ffe4ec','#f7b8ca'];
+  el.innerHTML=`<g fill="none" stroke="var(--branch)" stroke-linecap="round" filter="url(#brushf)">${br.join('')}</g>`+
+    fl.map(([x,y],i)=>{const s=12+r()*16,c=cols[i%cols.length];
+      return `<g transform="translate(${(x-s/2)|0} ${(y-s/2)|0}) rotate(${(r()*72)|0} ${s/2} ${s/2})"><g class="fl" style="animation-delay:${(1.1+i*.025).toFixed(2)}s"><use href="#flower" width="${s.toFixed(0)}" height="${s.toFixed(0)}" fill="${c}"/><circle cx="${(s/2).toFixed(1)}" cy="${(s/2).toFixed(1)}" r="${(s*.1).toFixed(1)}" fill="#e1638a"/></g></g>`}).join('')}
+branch($('#branchR'),11);branch($('#branchL'),29);
+
+/* ---- pétalos ---- */
+const cv=$('#petals'),cx=cv.getContext('2d');let P=[],W=0,H=0,mx=0;
+const R=Math.random,PC=[['#ffe1e9','#f4a3b9'],['#fff0f4','#f7c0cf'],['#fbd0dc','#ec8fab']];
+function mk(any){return{x:R()*W*1.2-W*.2,y:any?R()*H:-20-R()*80,s:5+R()*7,vy:.45+R()*.8,vx:.3+R()*.7,ph:R()*6.3,r:R()*6.3,vr:(R()-.5)*.04,f:R()*6.3,vf:.02+R()*.04,a:.65+R()*.35,c:PC[R()*3|0]}}
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  const n=reduce?0:Math.round(Math.min(55,W/24));while(P.length<n)P.push(mk(true));P.length=n}
+function petal(p){const s=p.s;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);const k=Math.cos(p.f);cx.scale(Math.sign(k||1)*(.25+Math.abs(k)*.75),1);cx.globalAlpha=p.a;
+  const g=cx.createLinearGradient(0,-s,0,s);g.addColorStop(0,p.c[0]);g.addColorStop(1,p.c[1]);cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(0,s);cx.bezierCurveTo(s*.95,s*.35,s*.75,-s*.85,s*.2,-s);cx.lineTo(0,-s*.7);cx.lineTo(-s*.2,-s);cx.bezierCurveTo(-s*.75,-s*.85,-s*.95,s*.35,0,s);cx.fill();cx.restore()}
+let T=0;function loop(){T+=.016;cx.clearRect(0,0,W,H);const wind=.45+Math.sin(T*.3)*.45+mx;
+  for(const p of P){p.y+=p.vy;p.x+=p.vx*wind+Math.sin(T+p.ph)*.55;p.r+=p.vr;p.f+=p.vf;if(p.y>H+20||p.x>W+40)Object.assign(p,mk(false));petal(p)}
+  requestAnimationFrame(loop)}
+addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*1.3});
+size();addEventListener('resize',size);if(!reduce)loop();
+addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>30),{passive:true});
+
+/* ---- render ---- */
+const src=w=>encodeURI(w.archivo||'');
+const sorted=()=>[...items].sort((a,b)=>(a.day||0)-(b.day||0));
+const nextDay=()=>items.reduce((m,w)=>Math.max(m,+w.day||0),0)+1;
+const enso='<svg viewBox="0 0 300 300"><path d="M150 32 C 78 30, 30 86, 34 156 C 38 224, 96 270, 160 266 C 228 262, 272 206, 266 140 C 262 92, 232 56, 196 44"/></svg>';
+const flowerIcon='<svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#flower" x="-50" y="-50" width="100" height="100" fill="var(--rose)"/></svg>';
+function render(){
+  const list=sorted(),n=list.length,nd=nextDay(),last=list.at(-1);
+  $('#heroSeal').textContent=last?+last.day:0;
+  if(last){$('#heroText').innerHTML=`Voy por el <strong>Día ${+last.day}</strong>. Empecé el ${esc(fdate(list[0].date))}${editor?`; hoy toca el <strong>Día ${nd}</strong>.`:'.'}`;
+    $('#latest').innerHTML=`<img src="${src(last)}" alt="${esc(last.title||'Dibujo del día '+last.day)}"><span class="seal">${+last.day}</span>`;
+    $('#latestCap').textContent=(last.title||'Día '+last.day)+' · '+fdate(last.date);$('#latest').dataset.i=n-1}
+  else{$('#heroText').innerHTML='El diario empieza hoy. El primer dibujo será el <strong>Día 1</strong>.';
+    $('#latest').innerHTML=`<div class="ph">${enso}<span>Aquí colgará el dibujo del Día 1</span></div>`;$('#latestCap').textContent='esperando el primer trazo';delete $('#latest').dataset.i}
+  const byDay=new Map(list.map((w,i)=>[+w.day,i])),total=Math.max(30,Math.ceil(nd/30)*30);let cells='';
+  for(let d=1;d<=total;d++){if(byDay.has(d)){const i=byDay.get(d),w=list[i];cells+=`<button class="day done" type="button" data-i="${i}" aria-label="Día ${d}${w.title?': '+esc(w.title):''}"><img src="${src(w)}" alt="" loading="lazy"><span class="seal n">${d}</span></button>`}
+    else if(d===nd)cells+=`<button class="day next" type="button" data-next aria-label="Día ${d}, el que toca hoy">${flowerIcon}<span>${d}</span></button>`;else cells+=`<div class="day">${d}</div>`}
+  $('#wall').innerHTML=cells;
+  const dates=new Set(list.map(w=>w.date));let streak=0;{const d=new Date();if(!dates.has(today()))d.setDate(d.getDate()-1);while(dates.has(ymd(d))){streak++;d.setDate(d.getDate()-1)}}
+  $('#legend').innerHTML=`<span><b>${n}</b>${n===1?'dibujo':'dibujos'}</span><span><b>${streak}</b>${streak===1?'día seguido':'días seguidos'}</span><span><b>${total}</b>días en el muro</span>`;
+  $('#feed').innerHTML=n?list.map((w,i)=>[w,i]).reverse().map(([w,i])=>`<article class="entry">
+    <div class="pic" data-i="${i}" tabindex="0" role="button" aria-label="Ampliar día ${+w.day}"><span class="seal">${+w.day}</span><img src="${src(w)}" alt="${esc(w.title||'Dibujo del día '+w.day)}" loading="lazy" ${w.w?`width="${+w.w}" height="${+w.h}"`:''}></div>
+    <div class="meta"><div class="num">${+w.day}</div><time>${esc(fdate(w.date))}</time><h3>${esc(w.title||'Día '+w.day)}</h3>${w.note?`<p>${esc(w.note)}</p>`:''}
+    </div></article>`).join('')
+   :`<div class="empty"><h3>${editor?'Tu diario está listo':'El primer dibujo llega pronto'}</h3><p>${editor?'Pulsa «Subir el dibujo de hoy» y florecerá el Día 1.':'Vuelve mañana: aquí florecerá un dibujo nuevo cada día.'}</p></div>`;
+  document.querySelectorAll('.entry').forEach(e=>io.observe(e));
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');seen.unobserve(e.target)}}),{threshold:.3});
+seen.observe($('#sobre-mi'));
+function applyProfile(){const nm=String(profile.nombre||'').trim();
+  $('#logoName').textContent=nm||'Un dibujo al día';$('#aboutTitle').textContent=nm?'Hola, soy '+nm.split(/\s+/)[0]:'Sobre mí';
+  if(profile.sobreMi)$('#aboutText').textContent=profile.sobreMi;document.title=nm?nm+' · un dibujo al día':'Un dibujo al día';
+  const ig=String(profile.instagram||'').replace(/[^\w.]/g,'');$('#ig').innerHTML=ig?`<a href="https://instagram.com/${esc(ig)}">Instagram · @${esc(ig)}</a>`:''}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-i]');if(t&&!e.target.closest('.lb'))openLb(+t.dataset.i)});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.pic[data-i]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(+t.dataset.i)}});
+
+/* ---- visor ---- */
+const lb=$('#lb');let lastF=null;
+function show(){const w=sorted()[lbI];if(!w)return;const p=lb.querySelector('.pic');p.style.animation='none';p.offsetWidth;p.style.animation='';
+  $('#lbImg').src=src(w);$('#lbImg').alt=w.title||'Dibujo del día '+w.day;$('#lbSeal').textContent=+w.day;$('#lbT').textContent=w.title||'Día '+w.day;$('#lbM').textContent=['Día '+w.day,fdate(w.date),w.note].filter(Boolean).join(' · ')}
+function openLb(i){if(!items.length)return;lbI=i;lastF=document.activeElement;show();lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus()}
+function closeLb(){lb.classList.remove('open');document.body.style.overflow='';lastF?.focus?.()}
+function step(d){const n=items.length;if(n){lbI=(lbI+d+n)%n;show()}}
+lb.addEventListener('click',e=>{if(e.target.closest('.x')||e.target===lb)closeLb();else if(e.target.closest('.pv'))step(-1);else if(e.target.closest('.nx'))step(1)});
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+let sx=0;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)step(d<0?1:-1)});
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---- datos: dibujos.json y perfil.json (los genera/edita GitHub) ---- */
+render();
+fetch('perfil.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(p=>{profile=p||{};applyProfile()}).catch(()=>{});
+fetch('dibujos.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{
+  items=(Array.isArray(list)?list:[]).filter(d=>d&&d.archivo).map((d,i)=>({id:'d'+i,day:+d.dia||i+1,title:String(d.titulo||''),note:String(d.nota||''),date:String(d.fecha||''),archivo:String(d.archivo)}));
+  render()}).catch(()=>{$('#heroText').textContent='No se pudo cargar la lista de dibujos.'});
+
+}
+</script>
+</body>
+</html>

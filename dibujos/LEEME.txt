@@ -1,0 +1,5 @@
+Sube aquí cada dibujo (JPG, PNG, WEBP o GIF).
+GitHub le pone solo el número de día y la fecha.
+
+Consejo: si nombras el archivo con el título, por ejemplo
+"gato-en-la-ventana.jpg", ese será el título del dibujo.

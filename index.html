@@ -187,6 +187,7 @@ textarea{min-height:96px;resize:vertical}
 .small{font-size:14px;color:var(--soft)}
 .steps{margin:0;padding-left:20px;font-size:15px;color:var(--soft)}.steps li{margin:4px 0}.steps b{color:var(--ink)}
 .steps a{color:var(--rose);font-weight:700}
+.err{display:none;margin:0;padding:10px 14px;border-radius:12px;background:light-dark(#fde2e7,#4a2236);color:light-dark(#a3254c,#ffb3c6);font-size:14px;font-weight:500}.err.on{display:block}
 .prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;display:none}.prog.on{display:block}
 .prog i{display:block;height:100%;width:30%;background:var(--rose);border-radius:6px;animation:load 1.2s ease-in-out infinite}
 @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
@@ -306,7 +307,7 @@ textarea{min-height:96px;resize:vertical}
   <label>Título (opcional)<input id="fTitle" maxlength="80" placeholder="Ej. Atardecer rosa"></label>
   <label>Nota del día (opcional)<textarea id="fNote" maxlength="500" placeholder="Qué usaste, cómo te sentiste…"></textarea></label>
   <label>Fecha<input id="fDate" type="date"></label>
-  <div class="prog" id="prog"><i></i></div>
+  <p class="err" id="upErr" role="alert"></p><div class="prog" id="prog"><i></i></div>
   <div class="row"><button class="btn" type="button" id="upCancel">Cancelar</button><button class="btn pink" type="submit" id="upGo">Publicar</button></div>
 </form></dialog>
 
@@ -328,7 +329,7 @@ textarea{min-height:96px;resize:vertical}
     <label style="margin-top:10px">Llave de GitHub<input id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
     <label>Elige una contraseña simple (para ti y tu novia)<input id="pw1" type="password" autocomplete="new-password" placeholder="mínimo 8 letras o números"></label>
   </div>
-  <div id="stOn" hidden><p>La subida está <b>activada</b> en este dispositivo. Arrastra tus dibujos a la página.</p></div>
+  <p class="err" id="stErr" role="alert"></p><div id="stOn" hidden><p>La subida está <b>activada</b> en este dispositivo. Arrastra tus dibujos a la página.</p></div>
   <div class="row"><button class="btn" type="button" id="stCancel">Cerrar</button><button class="btn" type="button" id="stOut" hidden>Salir en este dispositivo</button><button class="btn pink" type="submit" id="stGo">Entrar</button></div>
 </form></dialog>
 
@@ -428,7 +429,8 @@ lb.addEventListener('click',e=>{if(e.target.closest('.x')||e.target===lb)closeLb
 addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 let sx=0;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)step(d<0?1:-1)});
 
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+function showErr(id,m){const e=$(id);e.textContent=m||'';e.classList.toggle('on',!!m)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}window.toastOk=toast;
 
 /* ---- datos: dibujos.json y perfil.json ---- */
 function fromList(list){return(Array.isArray(list)?list:[]).filter(d=>d&&d.archivo).map((d,i)=>({id:'d'+i,day:+d.dia||i+1,title:String(d.titulo||''),note:String(d.nota||''),date:String(d.fecha||''),archivo:String(d.archivo)}))}
@@ -440,7 +442,7 @@ fetch('dibujos.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{i
 const CFG={owner:'DanniHMG',repo:'portafolioLuzArt',branch:'main'};
 {const m=/^([\w-]+)\.github\.io$/i.exec(location.hostname),p=location.pathname.split('/').filter(Boolean)[0];if(m&&p){CFG.owner=m[1];CFG.repo=p}}
 $('#repoName').textContent=CFG.repo;
-const KEY='portafolio_token_'+CFG.repo;
+const KEY='portafolio_llave2_'+CFG.repo;
 const getTok=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}};
 const setTok=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch{}};
 function setEditor(v){editor=v;if(v&&waiting){const f=waiting;waiting=null;setTimeout(()=>openUp(null,f),300)}document.body.classList.toggle('editor',v);$('#seeDiary').style.display=v?'none':'';render()}
@@ -462,7 +464,7 @@ async function commit(change,message){
     const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message,tree:t.sha,parents:[head]})});
     try{await gh('/git/refs/heads/'+CFG.branch,{method:'PATCH',body:JSON.stringify({sha:c.sha})});return nl}catch(e){if(e.status!==422||intento===2)throw e}
   }}
-function errMsg(e){if(e.status===401)return'El token no es válido o venció. Vuelve a activar el modo estudio.';if(e.status===403||e.status===404)return'El token no tiene permiso para escribir en el repositorio.';return'No se pudo publicar. Revisa tu conexión e inténtalo otra vez.'}
+function errMsg(e){if(e.status===401)return'La llave de GitHub no es válida o venció. Crea una nueva.';if(e.status===403||e.status===404)return'La llave no tiene permiso para guardar. Al crearla elige tu repositorio y pon Contents: Read and write.';if(e.status===413||e.status===422)return'La imagen es demasiado grande. Prueba con una más liviana.';return'No se pudo publicar ('+(e.status||'sin conexión')+'). Inténtalo otra vez.'}
 
 /* ---- estudio: contraseña (la llave de GitHub se guarda cifrada en llave.json) ---- */
 const st=$('#stDlg');let lock=null,lockLoaded=false;
@@ -475,40 +477,40 @@ async function seal(tok,pw){const salt=crypto.getRandomValues(new Uint8Array(16)
 async function unseal(l,pw){const k=await keyFrom(pw,fromB(l.salt));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB(l.iv)},k,fromB(l.data)))}
 async function loadLock(){if(lockLoaded)return lock;try{const r=await fetch('llave.json',{cache:'no-store'});lock=r.ok?await r.json():null}catch{lock=null}lockLoaded=true;return lock}
 let mode='pass';
-async function openStudio(){const on=!!getTok();await loadLock();mode=on?'on':lock&&lock.data?'pass':'setup';
+async function openStudio(){const on=!!getTok();await loadLock();mode=on?'on':lock&&lock.data?'pass':'setup';showErr('#stErr','');
   $('#stPass').hidden=mode!=='pass';$('#stSetup').hidden=mode!=='setup';$('#stOn').hidden=mode!=='on';$('#stGo').hidden=mode==='on';$('#stOut').hidden=mode!=='on';
   $('#stGo').textContent=mode==='setup'?'Guardar y activar':'Entrar';$('#pw').value='';$('#pw1').value='';$('#tok').value='';
   if(!st.open)st.showModal();setTimeout(()=>(mode==='pass'?$('#pw'):mode==='setup'?$('#tok'):$('#stCancel')).focus(),50)}
 $('#studioBtn').addEventListener('click',openStudio);
 $('#stCancel').addEventListener('click',()=>st.close());
 $('#stOut').addEventListener('click',()=>{setTok('');setEditor(false);st.close();toast('Listo, saliste en este dispositivo')});
-async function checkTok(){const r=await gh('');if(!r.permissions||!r.permissions.push)throw Object.assign(new Error('x'),{status:403})}
-$('#stForm').addEventListener('submit',async e=>{e.preventDefault();const go=$('#stGo');if(go.disabled)return;go.disabled=true;const txt=go.textContent;go.textContent='Un momento…';
+async function checkTok(){await gh('');await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:'ok',encoding:'utf-8'})})}
+$('#stForm').addEventListener('submit',async e=>{e.preventDefault();const go=$('#stGo');if(go.disabled)return;go.disabled=true;const txt=go.textContent;go.textContent='Un momento…';showErr('#stErr','');const toast=m=>showErr('#stErr',m);
   try{
     if(mode==='pass'){const pw=$('#pw').value;if(!pw){toast('Escribe la contraseña');return}
       let t;try{t=await unseal(lock,pw)}catch{toast('Contraseña incorrecta');return}
       setTok(t);try{await checkTok()}catch(err){setTok('');toast(err.status===401?'La llave de GitHub venció: hay que crear una nueva.':errMsg(err));return}
-      setEditor(true);st.close();toast('¡Listo! Arrastra tu dibujo a la página')}
+      setEditor(true);st.close();window.toastOk('¡Listo! Arrastra tu dibujo a la página')}
     else if(mode==='setup'){const t=$('#tok').value.trim(),pw=$('#pw1').value;
       if(!t){toast('Pega la llave de GitHub');return}if(pw.length<8){toast('La contraseña debe tener al menos 8 caracteres');return}
       setTok(t);try{await checkTok()}catch(err){setTok('');toast(errMsg(err));return}
       const sealed=await seal(t,pw);
       await commit(async list=>({list,files:[{path:'llave.json',base64:b64(enc.encode(JSON.stringify(sealed)))}]}),'Configura la contraseña del portafolio');
-      lock=sealed;setEditor(true);st.close();toast('¡Listo! Desde ahora solo usarás tu contraseña')}
+      lock=sealed;setEditor(true);st.close();window.toastOk('¡Listo! Desde ahora solo usarás tu contraseña')}
   }catch(err){toast(errMsg(err))}finally{go.disabled=false;go.textContent=txt}});
 if(location.hash==='#estudio')setTimeout(openStudio,400);
 if(getTok())setEditor(true);
 
 /* ---- subir ---- */
 const up=$('#upDlg'),drop=$('#drop'),fi=$('#file');let chosen=null,editing=null;
-function openUp(w,file){if(!editor){openStudio();return}
+function openUp(w,file){if(!editor){openStudio();return}showErr('#upErr','');
   editing=w||null;chosen=null;const d=w?w.day:nextDay();$('#upSeal').textContent=d;$('#upHead').textContent=w?'Editar día '+d:'Dibujo del día '+d;
   $('#fTitle').value=w?.title||'';$('#fNote').value=w?.note||'';$('#fDate').value=w?.date||today();
   drop.style.display=w?'none':'';$('#dropTxt').innerHTML='Arrastra tu dibujo aquí<br><small>o toca para elegirlo</small>';drop.querySelector('img')?.remove();
   $('#upGo').textContent=w?'Guardar':'Publicar';$('#prog').classList.remove('on');if(!up.open)up.showModal();if(file)pickFile(file)}
 function pickFile(f){if(!f||!f.type.startsWith('image/')){toast('Elige una imagen');return}chosen=f;drop.querySelector('img')?.remove();
   const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='';$('#dropTxt').innerHTML='<small>¿Otra? arrastra o toca para cambiarla</small>';drop.prepend(im);
-  if(!$('#fTitle').value){const n=f.name.replace(/\.[^.]+$/,'');if(!/^(img|dsc|pxl|photo|foto|image|imagen|whatsapp|screenshot|captura)/i.test(n)&&!/^[\d\s_\-.]+$/.test(n)){const t=n.replace(/[-_]+/g,' ').trim();$('#fTitle').value=t.charAt(0).toUpperCase()+t.slice(1)}}}
+  if(!$('#fTitle').value){const n=f.name.replace(/\.[^.]+$/,'');if(!/^(img|dsc|pxl|photo|foto|image|imagen|whatsapp|screenshot|captura)/i.test(n)&&!/^[\d\s_\-.]+$/.test(n)&&(n.match(/\d/g)||[]).length<n.length*.3){const t=n.replace(/[-_]+/g,' ').trim();$('#fTitle').value=t.charAt(0).toUpperCase()+t.slice(1)}}}
 drop.addEventListener('click',()=>fi.click());drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
 fi.addEventListener('change',()=>{pickFile(fi.files[0]);fi.value=''});
 ['dragenter','dragover'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();e.stopPropagation();drop.classList.add('over')}));
@@ -532,8 +534,8 @@ async function prep(f){const d=await loadImg(f),max=2400;
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const go=$('#upGo');if(go.disabled)return;
   const meta={titulo:$('#fTitle').value.trim(),nota:$('#fNote').value.trim(),fecha:$('#fDate').value||today()};
-  if(!editing&&!chosen){toast('Primero arrastra o elige tu dibujo');return}
-  go.disabled=true;go.textContent=editing?'Guardando…':'Publicando…';$('#prog').classList.add('on');
+  if(!editing&&!chosen){showErr('#upErr','Primero arrastra o elige tu dibujo');return}
+  go.disabled=true;go.textContent=editing?'Guardando…':'Publicando…';$('#prog').classList.add('on');showErr('#upErr','');
   try{
     if(editing){const arch=editing.archivo;
       const nl=await commit(async list=>({list:list.map(d=>d.archivo===arch?{...d,...meta}:d),files:[]}),'Edita el día '+editing.day);
@@ -545,7 +547,7 @@ $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const go=$('
       items=fromList(nl).map(w=>w.day===dia?{...w,archivo:preview,local:true}:w);render();
       toast(`¡Día ${dia} publicado! En 1–2 min se verá para todos.`)}
     up.close()}
-  catch(err){toast(errMsg(err))}
+  catch(err){showErr('#upErr',errMsg(err));if(err.status===401||err.status===403||err.status===404){setTok('');editor=false;document.body.classList.remove('editor');waiting=chosen;setTimeout(()=>{up.close();openStudio().then(()=>showErr('#stErr',errMsg(err)))},2200)}}
   finally{go.disabled=false;go.textContent=editing?'Guardar':'Publicar';$('#prog').classList.remove('on')}});
 const armed=new Set();
 async function del(btn){const w=sorted()[+btn.dataset.del];if(!w)return;const k=w.archivo;

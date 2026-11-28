@@ -284,7 +284,7 @@ textarea{min-height:96px;resize:vertical}
   </div>
 </section>
 <div class="waves" aria-hidden="true"></div>
-<footer><span class="brush">毎日</span>cada día, un poquito · <span id="foot"></span><br><button class="studio-link" type="button" id="studioBtn">modo estudio</button></footer>
+<footer><span class="brush">毎日</span>cada día, un poquito · <span id="foot"></span><br><button class="studio-link" type="button" id="studioBtn">subir dibujos</button></footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Dibujo ampliado">
   <button class="ctl x" type="button" aria-label="Cerrar">✕</button>
@@ -311,20 +311,25 @@ textarea{min-height:96px;resize:vertical}
 </form></dialog>
 
 <dialog id="stDlg"><form id="stForm">
-  <h3>Modo estudio</h3>
-  <div id="stOff">
-    <p class="small" style="margin:0 0 10px">Activa la subida de dibujos en este dispositivo. Se hace una sola vez:</p>
-    <ol class="steps">
-      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">este enlace de GitHub</a> (con tu cuenta iniciada).</li>
-      <li><b>Token name:</b> portafolio · <b>Expiration:</b> la más larga que te deje.</li>
-      <li><b>Repository access:</b> Only select repositories → elige <b id="repoName">tu repositorio</b>.</li>
-      <li><b>Permissions → Repository permissions → Contents:</b> Read and write.</li>
-      <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
-    </ol>
-    <label style="margin-top:12px">Token de GitHub<input id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+  <h3>Subir dibujos</h3>
+  <div id="stPass" hidden>
+    <p class="small" style="margin:0 0 6px">Escribe la contraseña del portafolio. Este dispositivo la recordará.</p>
+    <label>Contraseña<input id="pw" type="password" autocomplete="current-password"></label>
   </div>
-  <div id="stOn" hidden><p>La subida está <b>activada</b> en este dispositivo. Ya puedes arrastrar tus dibujos a la página.</p></div>
-  <div class="row"><button class="btn" type="button" id="stCancel">Cerrar</button><button class="btn" type="button" id="stOut" hidden>Desactivar aquí</button><button class="btn pink" type="submit" id="stGo">Activar</button></div>
+  <div id="stSetup" hidden>
+    <p class="small" style="margin:0 0 10px"><b>Configuración única</b> (solo se hace una vez, nunca más):</p>
+    <ol class="steps">
+      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">este enlace de GitHub</a>.</li>
+      <li><b>Token name:</b> portafolio · <b>Expiration:</b> la más larga.</li>
+      <li><b>Repository access:</b> Only select repositories → <b id="repoName">tu repositorio</b>.</li>
+      <li><b>Permissions → Contents:</b> Read and write.</li>
+      <li><b>Generate token</b>, cópialo y pégalo aquí:</li>
+    </ol>
+    <label style="margin-top:10px">Llave de GitHub<input id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <label>Elige una contraseña simple (para ti y tu novia)<input id="pw1" type="password" autocomplete="new-password" placeholder="mínimo 8 letras o números"></label>
+  </div>
+  <div id="stOn" hidden><p>La subida está <b>activada</b> en este dispositivo. Arrastra tus dibujos a la página.</p></div>
+  <div class="row"><button class="btn" type="button" id="stCancel">Cerrar</button><button class="btn" type="button" id="stOut" hidden>Salir en este dispositivo</button><button class="btn pink" type="submit" id="stGo">Entrar</button></div>
 </form></dialog>
 
 <script>
@@ -336,7 +341,7 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
 const fdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${+m[3]} ${MES[+m[2]-1]} ${m[1]}`:''};
-let items=[],profile={},lbI=0,editor=false;
+let items=[],profile={},lbI=0,editor=false,waiting=null;
 $('#foot').textContent=new Date().getFullYear();
 
 /* ---- ramas de sakura ---- */
@@ -438,7 +443,7 @@ $('#repoName').textContent=CFG.repo;
 const KEY='portafolio_token_'+CFG.repo;
 const getTok=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}};
 const setTok=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch{}};
-function setEditor(v){editor=v;document.body.classList.toggle('editor',v);$('#seeDiary').style.display=v?'none':'';render()}
+function setEditor(v){editor=v;if(v&&waiting){const f=waiting;waiting=null;setTimeout(()=>openUp(null,f),300)}document.body.classList.toggle('editor',v);$('#seeDiary').style.display=v?'none':'';render()}
 const API='https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo;
 async function gh(path,opt={}){const r=await fetch(API+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+getTok(),'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})},cache:'no-store'});
   if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.info=(await r.json()).message}catch{}throw e}return r.status===204?null:r.json()}
@@ -459,16 +464,38 @@ async function commit(change,message){
   }}
 function errMsg(e){if(e.status===401)return'El token no es válido o venció. Vuelve a activar el modo estudio.';if(e.status===403||e.status===404)return'El token no tiene permiso para escribir en el repositorio.';return'No se pudo publicar. Revisa tu conexión e inténtalo otra vez.'}
 
-/* ---- estudio: activar ---- */
-const st=$('#stDlg');
-function openStudio(){const on=!!getTok();$('#stOff').hidden=on;$('#stOn').hidden=!on;$('#stGo').hidden=on;$('#stOut').hidden=!on;$('#tok').value='';st.showModal()}
+/* ---- estudio: contraseña (la llave de GitHub se guarda cifrada en llave.json) ---- */
+const st=$('#stDlg');let lock=null,lockLoaded=false;
+const enc=new TextEncoder();
+async function keyFrom(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const toB=a=>b64(new Uint8Array(a)),fromB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function seal(tok,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await keyFrom(pw,salt);
+  return{v:1,salt:toB(salt),iv:toB(iv),data:toB(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(tok)))}}
+async function unseal(l,pw){const k=await keyFrom(pw,fromB(l.salt));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB(l.iv)},k,fromB(l.data)))}
+async function loadLock(){if(lockLoaded)return lock;try{const r=await fetch('llave.json',{cache:'no-store'});lock=r.ok?await r.json():null}catch{lock=null}lockLoaded=true;return lock}
+let mode='pass';
+async function openStudio(){const on=!!getTok();await loadLock();mode=on?'on':lock&&lock.data?'pass':'setup';
+  $('#stPass').hidden=mode!=='pass';$('#stSetup').hidden=mode!=='setup';$('#stOn').hidden=mode!=='on';$('#stGo').hidden=mode==='on';$('#stOut').hidden=mode!=='on';
+  $('#stGo').textContent=mode==='setup'?'Guardar y activar':'Entrar';$('#pw').value='';$('#pw1').value='';$('#tok').value='';
+  if(!st.open)st.showModal();setTimeout(()=>(mode==='pass'?$('#pw'):mode==='setup'?$('#tok'):$('#stCancel')).focus(),50)}
 $('#studioBtn').addEventListener('click',openStudio);
 $('#stCancel').addEventListener('click',()=>st.close());
-$('#stOut').addEventListener('click',()=>{setTok('');setEditor(false);st.close();toast('Subida desactivada en este dispositivo')});
-$('#stForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#tok').value.trim();if(!t){toast('Pega el token primero');return}
-  const go=$('#stGo');go.disabled=true;go.textContent='Comprobando…';setTok(t);
-  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw Object.assign(new Error('x'),{status:403});setEditor(true);st.close();toast('¡Listo! Ya puedes subir tus dibujos')}
-  catch(err){setTok('');toast(errMsg(err))}finally{go.disabled=false;go.textContent='Activar'}});
+$('#stOut').addEventListener('click',()=>{setTok('');setEditor(false);st.close();toast('Listo, saliste en este dispositivo')});
+async function checkTok(){const r=await gh('');if(!r.permissions||!r.permissions.push)throw Object.assign(new Error('x'),{status:403})}
+$('#stForm').addEventListener('submit',async e=>{e.preventDefault();const go=$('#stGo');if(go.disabled)return;go.disabled=true;const txt=go.textContent;go.textContent='Un momento…';
+  try{
+    if(mode==='pass'){const pw=$('#pw').value;if(!pw){toast('Escribe la contraseña');return}
+      let t;try{t=await unseal(lock,pw)}catch{toast('Contraseña incorrecta');return}
+      setTok(t);try{await checkTok()}catch(err){setTok('');toast(err.status===401?'La llave de GitHub venció: hay que crear una nueva.':errMsg(err));return}
+      setEditor(true);st.close();toast('¡Listo! Arrastra tu dibujo a la página')}
+    else if(mode==='setup'){const t=$('#tok').value.trim(),pw=$('#pw1').value;
+      if(!t){toast('Pega la llave de GitHub');return}if(pw.length<8){toast('La contraseña debe tener al menos 8 caracteres');return}
+      setTok(t);try{await checkTok()}catch(err){setTok('');toast(errMsg(err));return}
+      const sealed=await seal(t,pw);
+      await commit(async list=>({list,files:[{path:'llave.json',base64:b64(enc.encode(JSON.stringify(sealed)))}]}),'Configura la contraseña del portafolio');
+      lock=sealed;setEditor(true);st.close();toast('¡Listo! Desde ahora solo usarás tu contraseña')}
+  }catch(err){toast(errMsg(err))}finally{go.disabled=false;go.textContent=txt}});
 if(location.hash==='#estudio')setTimeout(openStudio,400);
 if(getTok())setEditor(true);
 
@@ -489,10 +516,10 @@ fi.addEventListener('change',()=>{pickFile(fi.files[0]);fi.value=''});
 drop.addEventListener('drop',e=>pickFile(e.dataTransfer.files[0]));
 /* soltar la imagen en cualquier parte de la página */
 const da=$('#dropAll');let dc=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
-addEventListener('dragenter',e=>{if(!editor||up.open||!hasFiles(e))return;dc++;da.classList.add('on')});
+addEventListener('dragenter',e=>{if(up.open||st.open||!hasFiles(e))return;dc++;da.classList.add('on')});
 addEventListener('dragleave',()=>{if(--dc<=0){dc=0;da.classList.remove('on')}});
-addEventListener('dragover',e=>{if(editor&&hasFiles(e))e.preventDefault()});
-addEventListener('drop',e=>{if(!editor||!hasFiles(e))return;e.preventDefault();dc=0;da.classList.remove('on');if(!up.open)openUp(null,e.dataTransfer.files[0])});
+addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;da.classList.remove('on');const f=e.dataTransfer.files[0];if(up.open)return;if(editor)openUp(null,f);else{waiting=f;openStudio()}});
 $('#upCancel').addEventListener('click',()=>up.close());
 function loadImg(f){return new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>r({im,u});im.onerror=()=>r(null);im.src=u})}
 async function prep(f){const d=await loadImg(f),max=2400;
